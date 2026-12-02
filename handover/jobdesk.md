@@ -67,10 +67,11 @@ Diserahkan sekali, dalam satu folder/zip, disertai pesan pengantar (bagian 4).
 
 ### C. Materi Teknis untuk Bab IV
 
-- [ ] **Code generation (4.1.2)** — 4–5 potongan kode inti **beserta penjelasannya:**
+- [ ] **Code generation (4.1.2)** — 5–6 potongan kode inti **beserta penjelasannya:**
       `cek_angka` (penanganan input salah + `replace(",", ".")`), `cek_angka_positif`,
       `hitung_segitiga` (ketidaksamaan segitiga), `hitung_kerucut` (`garis_pelukis` dengan `sqrt`),
-      `simpan_excel` (`pd.DataFrame` → `to_excel`).
+      `simpan_excel` (`pd.DataFrame` → `to_excel`), dan
+      `cek_hasil` (`math.isfinite` untuk menolak hasil `inf` / `NaN`).
       Cek `data/Potongan Code.docx` — bila belum ada penjelasan, lengkapi.
 - [ ] **Screenshot semua layar:** Menu Utama, Menu Bangun Datar, input, hasil perhitungan,
       Menu Bangun Ruang, Tentang Aplikasi, penolakan input salah.

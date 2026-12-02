@@ -1,6 +1,6 @@
 # Potongan Kode untuk 4.1.2 (Code Generation)
 
-Lima potongan kode inti beserta penjelasannya. Potongan diambil dari source code
+Enam potongan kode inti beserta penjelasannya. Potongan diambil dari source code
 apa adanya (hanya dipangkas bagian yang tidak relevan), jadi aman ditempel ke laporan.
 
 Setiap potongan disertai **kalimat siap pakai** agar penyusun laporan tidak perlu
@@ -168,6 +168,37 @@ def simpan_excel(riwayat_data, nama_file):
 > diekspor ke berkas `.xlsx` melalui `DataFrame.to_excel()`. Penggunaan parameter
 > `nama_file` membuat satu fungsi penyimpanan dapat dipakai ulang untuk kedua kategori
 > bangun, sedangkan `index=False` menjaga format tabel tetap rapi.
+
+---
+
+## 6. Validasi hasil perhitungan — `utils/validation.py`
+
+```python
+def cek_hasil(*nilai, label="Hasil Perhitungan"):
+    for n in nilai:
+        if not math.isfinite(n):
+            raise ValueError(f"{label} terlalu besar, silahkan coba lagi")
+    return nilai
+```
+
+**Penjelasan:**
+
+- Fungsi ini dipanggil **setiap kali setelah perhitungan selesai** di `menu/menu.py`,
+  baik untuk bangun datar maupun bangun ruang.
+- `math.isfinite(n)` memastikan setiap hasil perhitungan adalah bilangan terhingga,
+  menolak `inf`, `-inf`, dan `NaN` yang bisa muncul akibat overflow atau operasi
+  matematika yang tidak bermakna.
+- Bila ditemukan hasil tak hingga, fungsi melempar `ValueError` dengan pesan yang
+  jelas, sehingga aplikasi tidak menampilkan hasil yang tidak bermakna kepada pengguna.
+- Parameter `label` bisa disesuaikan agar pesan kesalahan lebih spesifik
+  (contoh: "Keliling", "Luas", "Luas Permukaan", "Volume").
+
+**Kalimat untuk laporan:**
+
+> Sebelum hasil perhitungan ditampilkan, fungsi `cek_hasil()` memverifikasi bahwa
+> semua nilai hasil terhingga dengan `math.isfinite()`. Hasil tak hingga (`inf` /
+> `NaN`) ditolak dengan `ValueError`, sehingga output yang ditampilkan kepada
+> pengguna selalu bernilai geometris yang valid.
 
 ---
 

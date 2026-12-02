@@ -41,7 +41,9 @@ flowchart TD
     V1 -->|"inf / NaN"| VI["Pesan: Masukkan angka yang valid"] --> E1
     V1 -->|valid| E4["Hitung di bangun_datar.py"]
     E4 -->|"segitiga tidak valid"| VT["Perhitungan Gagal:<br/>Ketiga sisi tidak dapat membentuk segitiga"] --> E9
-    E4 --> E5[Tampilkan keliling dan luas]
+    E4 --> VH["cek_hasil:<br/>hasil finite?"]
+    VH -->|"tidak valid (inf/NaN)"| VHE["Pesan: Hasil terlalu besar"] --> E9
+    VH -->|"valid"| E5[Tampilkan keliling dan luas]
     E5 --> E6[Tambahkan ke riwayat memori]
     E6 --> E9{Pilih aksi}
     E9 -->|"1 Hitung Lagi"| E1
@@ -60,7 +62,9 @@ flowchart TD
     W1 -->|"tidak valid"| WN["Pesan kesalahan"] --> F1
     W1 -->|valid| F4["Hitung di bangun_ruang.py"]
     F4 -->|"alas prisma tidak valid"| WT["Perhitungan Gagal:<br/>Ketiga sisi alas tidak dapat membentuk segitiga"] --> F9
-    F4 --> F5[Tampilkan luas permukaan dan volume]
+    F4 --> WH["cek_hasil:<br/>hasil finite?"]
+    WH -->|"tidak valid (inf/NaN)"| WHE["Pesan: Hasil terlalu besar"] --> F9
+    WH -->|"valid"| F5[Tampilkan luas permukaan dan volume]
     F5 --> F6[Tambahkan ke riwayat memori]
     F6 --> F9{Pilih aksi}
     F9 -->|"1 Hitung Lagi"| F1
@@ -100,7 +104,7 @@ Tulis satu paragraf pendek per tahap, mengikuti urutan ini:
 | 2. Menu utama | Menampilkan empat pilihan: kalkulator bangun datar, kalkulator bangun ruang, tentang aplikasi, dan keluar. Input divalidasi oleh `pilihan_menu()` agar hanya nilai yang terdaftar yang diterima. |
 | 3. Submenu bangun datar | Menampilkan tujuh bangun datar ditambah opsi simpan ke Excel, bersihkan riwayat, dan kembali. Riwayat disimpan pada list `riwayat_perhitungan` di dalam fungsi ini. |
 | 4. Input parameter | Setiap bangun meminta parameter sesuai kebutuhannya (contoh: persegi hanya sisi; trapesium meminta empat sisi dan tinggi). Semua input melewati `cek_angka_positif()` untuk menolak nilai bukan angka, nol, negatif, dan tak hingga. |
-| 5. Perhitungan | Perhitungan dipisahkan dari tampilan: fungsi murni di `bangun_datar.py` dan `bangun_ruang.py` menerima parameter dan mengembalikan hasil. Pemisahan ini memudahkan pengujian dan penambahan bangun baru. |
+| 5. Perhitungan | Perhitungan dipisahkan dari tampilan: fungsi murni di `bangun_datar.py` dan `bangun_ruang.py` menerima parameter dan mengembalikan hasil. Sebelum ditampilkan, hasil dicek oleh `cek_hasil()` (`math.isfinite`) agar `inf` / `NaN` tidak lolos ke layar. Pemisahan ini memudahkan pengujian dan penambahan bangun baru. |
 | 6. Validasi geometri | Khusus segitiga dan prisma segitiga, program memeriksa ketidaksamaan segitiga sebelum menghitung. Bila gagal, fungsi melempar `ValueError` yang ditangkap di `calculator/menu.py` dan ditampilkan sebagai pesan kesalahan. |
 | 7. Penampilan hasil | Hasil ditampilkan dengan format dua angka desimal beserta satuan cm, cm², atau cm³, lalu baris data ditambahkan ke riwayat agar bisa disimpan. |
 | 8. Navigasi aksi | Setelah hasil tampil, pengguna memilih hitung lagi, pilih bangun lain, atau kembali ke menu utama. Struktur perulangan bersarang inilah yang menjaga aplikasi tetap berjalan tanpa restart. |

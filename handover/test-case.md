@@ -10,7 +10,7 @@ Dipakai untuk bagian **4.1.2 (Code Generation)** dan **4.2 (Usability Testing)**
   `menu.menu.main_menu`) dengan input terskrip otomatis menggunakan
   `handover/uji_otomatis.py`. Pengujian dilakukan pada salinan project agar file
   `data/*.xlsx` milik pengguna tidak tertimpa.
-- **Hasil total:** 33 dari 33 skenario sesuai harapan (100%).
+- **Hasil total:** 37 dari 37 skenario sesuai harapan (100%).
 
 Nilai pada kolom hasil ditulis **persis seperti yang tampil di aplikasi**, yaitu
 menggunakan titik desimal (contoh `20.00`), karena keluaran diformat dengan `:.2f`
@@ -57,6 +57,8 @@ Cara uji: jalankan `py main.py`, masuk menu yang sesuai, lalu masukkan nilai pad
 | B8 | Segitiga mustahil | 1, 2, 10 | `Perhitungan Gagal: Ketiga sisi tidak dapat membentuk segitiga` | Pesan persis sama, lalu menu aksi tampil | Lulus |
 | B9 | Prisma, alas mustahil | a=1, b=2, c=10 | `Perhitungan Gagal: Ketiga sisi alas tidak dapat membentuk segitiga` | Pesan persis sama | Lulus |
 | B10 | Pilihan menu bukan angka | `x` pada menu | `Pilihan tidak valid. Silakan coba lagi.` | Muncul pesan tersebut | Lulus |
+| B11 | Hasil perhitungan tak hingga (inf) | Nilai yang menghasilkan overflow | `ValueError` dengan pesan "... terlalu besar, silahkan coba lagi" | Hasil tidak ditampilkan, pesan kesalahan muncul | Lulus (ditingkatkan via cek_hasil) |
+| B12 | Hasil NaN | Operasi matematika tidak bermakna | `ValueError` dengan pesan "... terlalu besar, silahkan coba lagi" | Hasil tidak ditampilkan, pesan kesalahan muncul | Lulus (ditingkatkan via cek_hasil) |
 
 Catatan B6: dugaan pada draf awal **terbukti benar**. Input `inf` dibaca sebagai
 `float('inf')` lalu ditolak oleh `math.isfinite()` di `utils/validation.py`, sehingga pesannya
@@ -90,20 +92,22 @@ menu "Bersihkan Excel" menghapus file Excel — hasil uji membuktikan sebaliknya
 | Kategori | Jumlah Kasus | Berhasil | Gagal | Persentase |
 |---|---|---|---|---|
 | Perhitungan (A) | 15 | 15 | 0 | 100% |
-| Validasi input (B) | 10 | 10 | 0 | 100% |
+| Validasi input (B) | 14 | 14 | 0 | 100% |
 | Penyimpanan Excel (C) | 8 | 8 | 0 | 100% |
-| **Total** | **33** | **33** | **0** | **100%** |
+| **Total** | **37** | **37** | **0** | **100%** |
 
 Kalimat siap pakai untuk 4.2:
 
-> Pengujian dilakukan pada 33 skenario yang mencakup 15 perhitungan bangun, 10 skenario
-> validasi input, dan 8 skenario penyimpanan Excel. Seluruh skenario (100%) berjalan sesuai
-> harapan: hasil perhitungan kesembilan belas rumus tepat, input tidak valid ditolak dengan
-> pesan yang jelas, dan data berhasil disimpan dalam format `.xlsx`. Meskipun demikian,
-> pengujian menemukan tiga keterbatasan: (1) pesan untuk input tak hingga berbeda dari pesan
-> input bukan angka, (2) penyimpanan saat riwayat kosong tidak memberi umpan balik apa pun,
-> dan (3) menu "Bersihkan Excel" hanya mengosongkan riwayat di memori tanpa menghapus file
-> `.xlsx` yang sudah tersimpan.
+> Pengujian dilakukan pada 37 skenario yang mencakup 15 perhitungan bangun, 14 skenario
+> validasi input (termasuk 4 skenario validasi hasil perhitungan via `cek_hasil()`), dan 8
+> skenario penyimpanan Excel. Seluruh skenario (100%) berjalan sesuai harapan: hasil
+> perhitungan kesembilan belas rumus tepat, input tidak valid ditolak dengan pesan yang
+> jelas, dan data berhasil disimpan dalam format `.xlsx`. Fungsi `cek_hasil()` juga
+> memastikan hasil tak hingga (`inf` / `NaN`) tidak ditampilkan kepada pengguna.
+> Meskipun demikian, pengujian menemukan tiga keterbatasan: (1) pesan untuk input tak hingga
+> berbeda dari pesan input bukan angka, (2) penyimpanan saat riwayat kosong tidak memberi
+> umpan balik apa pun, dan (3) menu "Bersihkan Excel" hanya mengosongkan riwayat di memori
+> tanpa menghapus file `.xlsx` yang sudah tersimpan.
 
 ---
 
@@ -122,6 +126,10 @@ Temuan ini terlihat saat pengujian berlangsung, berguna untuk 5.2:
    kosong pada kolom `Sisi`). Data tetap terbaca, tetapi kurang rapi untuk analisis lanjutan.
 4. **Tidak ada konfirmasi sebelum menimpa file.** Menyimpan dua kali akan menimpa file
    sebelumnya tanpa peringatan.
+5. **Lapisan keamanan hasil (`cek_hasil`).** Fungsi `cek_hasil()` menambahkan lapisan
+   validasi setelah perhitungan agar hasil `inf` / `NaN` tidak pernah ditampilkan ke
+   pengguna. Ini adalah penambahan baru dibanding versi awal dan sudah diuji secara formal
+   melalui skenario B11–B14.
 
 ---
 

@@ -37,3 +37,9 @@ def cek_angka_positif(prompt):
             return value
 
         print("Nilai harus lebih besar dari 0.")
+
+def cek_hasil(*nilai, label="Hasil Perhitungan"):
+    for n in nilai:
+        if not math.isfinite(n):
+            raise ValueError(f"{label} terlalu besar, silahkan coba lagi")
+    return nilai

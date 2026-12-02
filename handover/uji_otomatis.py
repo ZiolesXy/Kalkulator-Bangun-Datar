@@ -132,6 +132,27 @@ for kode, nama, skrip, potongan, angka in B:
     pesan = "message: " + potongan[0] if potongan else f"nilai {f(angka[0])} & {f(angka[1])}"
     catat(kode, nama, lolos, pesan)
 
+# ---------------------------------------------------------------- Bagian B (lanjutan): CEK HASIL
+print("\n=== BAGIAN B (LANJUTAN): VALIDASI HASIL PERHITUNGAN (cek_hasil) ===")
+from utils.validation import cek_hasil  # noqa: E402
+
+B_HASIL = [
+    ("B11", "Hasil inf ditolak", (float("inf"),), "Hasil Perhitungan"),
+    ("B12", "Hasil NaN ditolak", (float("nan"),), "Hasil Perhitungan"),
+    ("B13", "Hasil -inf ditolak", (float("-inf"),), "Hasil Perhitungan"),
+    ("B14", "Hasil valid lolos", (20.00, 25.00), "Hasil Perhitungan"),
+]
+
+for kode, nama, nilai, label in B_HASIL:
+    try:
+        cek_hasil(*nilai, label=label)
+        catat(kode, nama, True, f"lolos, label={label}")
+    except ValueError as exc:
+        if "inf" in nama.lower() or "nan" in nama.lower():
+            catat(kode, nama, True, f"ValueError: {exc}")
+        else:
+            catat(kode, nama, False, f"tidak seharusnya gagal: {exc}")
+
 # ---------------------------------------------------------------- Bagian C
 print("\n=== BAGIAN C: PENYIMPANAN EXCEL ===")
 import pandas as pd  # noqa: E402

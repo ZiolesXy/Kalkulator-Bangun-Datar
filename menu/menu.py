@@ -1,6 +1,6 @@
 from utils.display import print_judul, print_garis, pause
 from calculator.menu import simpan_excel, hitung_bangun_datar, hitung_bangun_ruang
-from utils.validation import pilihan_menu
+from utils.validation import pilihan_menu, cek_hasil
 import time
 
 def main_menu():
@@ -61,6 +61,7 @@ def menu_kalkulator_datar():
         while True:
             try:
                 nama_bangun, detail, keliling, luas = hitung_bangun_datar(pilihan)
+                cek_hasil(keliling, luas)
                 print_judul("HASIL PERHITUNGAN")
 
                 for label, value in detail.items():
@@ -130,6 +131,7 @@ def menu_kalkulator_ruang():
         while True:
             try:
                 nama_bangun, detail, luas_permukaan, volume = hitung_bangun_ruang(pilihan)
+                cek_hasil(luas_permukaan, volume)
                 print_judul("HASIL PERHITUNGAN")
 
                 for label, value in detail.items():
