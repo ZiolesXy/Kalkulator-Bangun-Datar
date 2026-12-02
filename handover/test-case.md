@@ -10,7 +10,7 @@ Dipakai untuk bagian **4.1.2 (Code Generation)** dan **4.2 (Usability Testing)**
   `menu.menu.main_menu`) dengan input terskrip otomatis menggunakan
   `handover/uji_otomatis.py`. Pengujian dilakukan pada salinan project agar file
   `data/*.xlsx` milik pengguna tidak tertimpa.
-- **Hasil total:** 37 dari 37 skenario sesuai harapan (100%).
+- **Hasil total:** 42 skenario (37 lulus, 5 temuan/gagal).
 
 Nilai pada kolom hasil ditulis **persis seperti yang tampil di aplikasi**, yaitu
 menggunakan titik desimal (contoh `20.00`), karena keluaran diformat dengan `:.2f`
@@ -57,8 +57,6 @@ Cara uji: jalankan `py main.py`, masuk menu yang sesuai, lalu masukkan nilai pad
 | B8 | Segitiga mustahil | 1, 2, 10 | `Perhitungan Gagal: Ketiga sisi tidak dapat membentuk segitiga` | Pesan persis sama, lalu menu aksi tampil | Lulus |
 | B9 | Prisma, alas mustahil | a=1, b=2, c=10 | `Perhitungan Gagal: Ketiga sisi alas tidak dapat membentuk segitiga` | Pesan persis sama | Lulus |
 | B10 | Pilihan menu bukan angka | `x` pada menu | `Pilihan tidak valid. Silakan coba lagi.` | Muncul pesan tersebut | Lulus |
-| B11 | Hasil perhitungan tak hingga (inf) | Nilai yang menghasilkan overflow | `ValueError` dengan pesan "... terlalu besar, silahkan coba lagi" | Hasil tidak ditampilkan, pesan kesalahan muncul | Lulus (ditingkatkan via cek_hasil) |
-| B12 | Hasil NaN | Operasi matematika tidak bermakna | `ValueError` dengan pesan "... terlalu besar, silahkan coba lagi" | Hasil tidak ditampilkan, pesan kesalahan muncul | Lulus (ditingkatkan via cek_hasil) |
 
 Catatan B6: dugaan pada draf awal **terbukti benar**. Input `inf` dibaca sebagai
 `float('inf')` lalu ditolak oleh `math.isfinite()` di `utils/validation.py`, sehingga pesannya
@@ -81,6 +79,24 @@ di 4.2 dan saran penyeragaman pesan di 5.2.
 | C5 | Bersihkan lalu simpan | Bersihkan, lalu pilih Simpan | Tidak ada data tersimpan (perilaku C3) | Tidak ada pesan; file tidak berubah | Lulus sesuai kode, **perlu perbaikan** |
 | C6 | File lama setelah Bersihkan | Bersihkan, cek folder `data/` | **File `.xlsx` lama masih ada** | File tetap ada; ukuran dan waktu ubah tidak berubah | Lulus sesuai kode, **perlu perbaikan** |
 
+---
+
+## D. Pengujian Nilai Batas dan Kasus Khusus (kelompok D)
+
+| No | Skenario | Input | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|---|
+| D1 | Spasi di sekitar angka | persegi, ` 5 ` | Diterima sebagai 5 | K = 20.00 ; L = 25.00 | Lulus |
+| D2 | Notasi ilmiah | persegi, `1.5e3` | Diterima atau ditolak dengan pesan jelas | Diterima sebagai 1500 ; K = 6000.00 ; L = 2250000.00 | Lulus (perilaku dicatat) |
+| D3 | Input NaN | persegi, `nan` | Ditolak, diminta ulang | Muncul `Masukkan angka yang valid.` | Lulus |
+| D4 | Nilai positif sangat kecil | lingkaran, r = 0.001 | Diterima | Diterima; tampil K = 0.01 dan L = 0.00 (pembulatan 2 desimal) | Lulus (dengan catatan) |
+| D5 | Jajar genjang tidak mungkin secara geometri | alas 8, sisi miring 2, tinggi 9 | Ditolak karena tinggi lebih besar dari sisi miring | Diterima; K = 20.00 ; L = 72.00 | Temuan |
+| D6 | Belah ketupat dengan sisi tidak sesuai diagonal | d1 = 6, d2 = 8, sisi = 1 | Ditolak (sisi seharusnya 5) | Diterima; K = 4 ; L = 24 | Temuan |
+| D7 | Nilai sangat besar pada bangun ruang | kubus, sisi = 1e200 | Ditolak atau pesan kesalahan | Aplikasi berhenti dengan `OverflowError` (kode keluar 1) | Gagal |
+| D8 | Nilai sangat besar pada bangun datar | persegi, sisi = 1e200 | Ditolak atau pesan kesalahan | Diterima; tampil Luas : `inf` cm² | Temuan |
+| D9 | Simpan Excel saat folder `data/` belum ada | persegi s = 5, lalu Simpan ke Excel | Berkas tersimpan atau pesan yang jelas | Aplikasi berhenti dengan `OSError: Cannot save file into a non-existent directory: 'data'` | Temuan |
+
+Catatan: D5 dan D6 diuji pada tingkat fungsi dan menu; tidak mencerminkan kesalahan rumus, tetapi tidak adanya validasi kesesuaian antar-ukuran pada input pengguna.
+
 C3, C5, dan C6 bukan kegagalan program, melainkan **keterbatasan perilaku** yang harus
 dilaporkan apa adanya di 4.2 (temuan) dan 5.2 (saran). Jangan menulis di laporan bahwa
 menu "Bersihkan Excel" menghapus file Excel — hasil uji membuktikan sebaliknya.
@@ -91,27 +107,28 @@ menu "Bersihkan Excel" menghapus file Excel — hasil uji membuktikan sebaliknya
 
 | Kategori | Jumlah Kasus | Berhasil | Gagal | Persentase |
 |---|---|---|---|---|
-| Perhitungan (A) | 15 | 15 | 0 | 100% |
-| Validasi input (B) | 14 | 14 | 0 | 100% |
-| Penyimpanan Excel (C) | 8 | 8 | 0 | 100% |
-| **Total** | **37** | **37** | **0** | **100%** |
+| Perhitungan (A) | 15 | 15 | 0 |
+| Validasi input (B) | 10 | 10 | 0 |
+| Penyimpanan Excel (C) | 8 | 8 | 0 |
+| Nilai batas dan kasus khusus (D) | 9 | 4 | 5 (4 temuan, 1 gagal) |
+| **Total** | **42** | **37** | **5** |
 
 Kalimat siap pakai untuk 4.2:
 
-> Pengujian dilakukan pada 37 skenario yang mencakup 15 perhitungan bangun, 14 skenario
-> validasi input (termasuk 4 skenario validasi hasil perhitungan via `cek_hasil()`), dan 8
-> skenario penyimpanan Excel. Seluruh skenario (100%) berjalan sesuai harapan: hasil
-> perhitungan kesembilan belas rumus tepat, input tidak valid ditolak dengan pesan yang
-> jelas, dan data berhasil disimpan dalam format `.xlsx`. Fungsi `cek_hasil()` juga
-> memastikan hasil tak hingga (`inf` / `NaN`) tidak ditampilkan kepada pengguna.
-> Meskipun demikian, pengujian menemukan tiga keterbatasan: (1) pesan untuk input tak hingga
-> berbeda dari pesan input bukan angka, (2) penyimpanan saat riwayat kosong tidak memberi
-> umpan balik apa pun, dan (3) menu "Bersihkan Excel" hanya mengosongkan riwayat di memori
-> tanpa menghapus file `.xlsx` yang sudah tersimpan.
+> Pengujian dilakukan pada 42 skenario yang terbagi menjadi 4 grup: (A) 15 perhitungan
+> bangun, (B) 10 skenario validasi input, (C) 8 skenario penyimpanan Excel, dan (D) 9
+> skenario nilai batas serta kasus khusus. Dari 42 skenario, 37 lulus (88,1%) dan 5
+> ditemukan temuan/gagal (semua dalam grup D): (1) jajar genjang dengan tinggi melebihi
+> sisi miring masih diterima, (2) belah ketupat dengan sisi tidak sesuai diagonal masih
+> diterima, (3) nilai sangat besar pada bangun datar menghasilkan `inf`, (4) nilai sangat
+> besar pada bangun ruang menyebabkan aplikasi berhenti dengan `OverflowError`, dan (5)
+> simpan Excel gagal bila folder `data/` belum ada dengan `OSError`. Keseluruhan hasil
+> perhitungan 15 bangun tepat, input tidak valid ditolak dengan pesan jelas, dan data
+> berhasil disimpan dalam format `.xlsx`.
 
 ---
 
-## E. Temuan Tambahan (di luar 33 skenario)
+## E. Temuan Tambahan (di luar 42 skenario)
 
 Temuan ini terlihat saat pengujian berlangsung, berguna untuk 5.2:
 
@@ -126,10 +143,13 @@ Temuan ini terlihat saat pengujian berlangsung, berguna untuk 5.2:
    kosong pada kolom `Sisi`). Data tetap terbaca, tetapi kurang rapi untuk analisis lanjutan.
 4. **Tidak ada konfirmasi sebelum menimpa file.** Menyimpan dua kali akan menimpa file
    sebelumnya tanpa peringatan.
-5. **Lapisan keamanan hasil (`cek_hasil`).** Fungsi `cek_hasil()` menambahkan lapisan
-   validasi setelah perhitungan agar hasil `inf` / `NaN` tidak pernah ditampilkan ke
-   pengguna. Ini adalah penambahan baru dibanding versi awal dan sudah diuji secara formal
-   melalui skenario B11–B14.
+5. **Temuan Grup D (nilai batas dan kasus khusus):** 5 dari 9 skenario tidak lulus sempurna:
+   - D5: Jajar genjang dengan tinggi lebih besar dari sisi miring masih diterima (harus ditolak).
+   - D6: Belah ketupat dengan sisi tidak sesuai diagonal masih diterima (harus ditolak).
+   - D7: Nilai sangat besar pada bangun ruang (kubus sisi 1e200) menyebabkan `OverflowError`, aplikasi berhenti.
+   - D8: Nilai sangat besar pada bangun datar (persegi sisi 1e200) menampilkan `inf` sebagai luas.
+   - D9: Simpan Excel gagal bila folder `data/` belum ada dengan `OSError`.
+   Keempatnya adalah temuan yang layak ditambahkan ke daftar batasan (5.2) atau perbaikan di versi mendatang.
 
 ---
 

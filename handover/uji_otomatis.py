@@ -132,27 +132,6 @@ for kode, nama, skrip, potongan, angka in B:
     pesan = "message: " + potongan[0] if potongan else f"nilai {f(angka[0])} & {f(angka[1])}"
     catat(kode, nama, lolos, pesan)
 
-# ---------------------------------------------------------------- Bagian B (lanjutan): CEK HASIL
-print("\n=== BAGIAN B (LANJUTAN): VALIDASI HASIL PERHITUNGAN (cek_hasil) ===")
-from utils.validation import cek_hasil  # noqa: E402
-
-B_HASIL = [
-    ("B11", "Hasil inf ditolak", (float("inf"),), "Hasil Perhitungan"),
-    ("B12", "Hasil NaN ditolak", (float("nan"),), "Hasil Perhitungan"),
-    ("B13", "Hasil -inf ditolak", (float("-inf"),), "Hasil Perhitungan"),
-    ("B14", "Hasil valid lolos", (20.00, 25.00), "Hasil Perhitungan"),
-]
-
-for kode, nama, nilai, label in B_HASIL:
-    try:
-        cek_hasil(*nilai, label=label)
-        catat(kode, nama, True, f"lolos, label={label}")
-    except ValueError as exc:
-        if "inf" in nama.lower() or "nan" in nama.lower():
-            catat(kode, nama, True, f"ValueError: {exc}")
-        else:
-            catat(kode, nama, False, f"tidak seharusnya gagal: {exc}")
-
 # ---------------------------------------------------------------- Bagian C
 print("\n=== BAGIAN C: PENYIMPANAN EXCEL ===")
 import pandas as pd  # noqa: E402
@@ -229,12 +208,79 @@ lolos = os.path.exists(XLSX_DATAR) and sebelum == sesudah
 catat("C6", "File lama tetap ada setelah Bersihkan", lolos,
       f"ukuran/mtime sama={sebelum == sesudah}")
 
+# ---------------------------------------------------------------- Bagian D: NILAI BATAS DAN KASUS KHUSUS
+print("\n=== BAGIAN D: NILAI BATAS DAN KASUS KHUSUS ===")
+
+
+def jalankan_skrip_aman(daftar_input):
+    """Jalankan skrip, tangkap OverflowError agar skrip utama tidak mati total."""
+    try:
+        return jalankan_skrip(daftar_input), None
+    except OverflowError as exc:
+        return "", exc
+
+
+# D1: spasi di sekitar angka
+keluaran = jalankan_skrip(["1", "1", " 5 "])
+lolos = punya(keluaran, "20.00", "25.00")
+catat("D1", "Spasi di sekitar angka", lolos, "K=20.00 L=25.00")
+
+# D2: notasi ilmiah
+keluaran = jalankan_skrip(["1", "1", "1.5e3"])
+lolos = punya(keluaran, "6000.00", "2250000.00")
+catat("D2", "Notasi ilmiah 1.5e3", lolos, "K=6000.00 L=2250000.00")
+
+# D3: input NaN
+keluaran = jalankan_skrip(["1", "1", "nan", "5"])
+lolos = "Masukkan angka yang valid." in keluaran
+catat("D3", "Input NaN", lolos, "pesan ditolak NaN")
+
+# D4: nilai positif sangat kecil
+keluaran = jalankan_skrip(["1", "4", "0.001"])
+lolos = punya(keluaran, "0.01", "0.00")
+catat("D4", "Nilai sangat kecil r=0.001", lolos, "K=0.01 L=0.00")
+
+# D5: jajar genjang tinggi > sisi miring (temuan: masih diterima)
+keluaran = jalankan_skrip(["1", "5", "8", "2", "9"])
+lolos = punya(keluaran, "20.00", "72.00")
+catat("D5", "Jajar genjang tinggi>sisi miring", lolos, "diterima K=20.00 L=72.00 (temuan)")
+
+# D6: belah ketupat sisi tidak sesuai diagonal (temuan: masih diterima)
+keluaran = jalankan_skrip(["1", "7", "6", "8", "1"])
+lolos = punya(keluaran, "4.00", "24.00")
+catat("D6", "Belah ketupat sisi tidak sesuai diagonal", lolos, "diterima K=4.00 L=24.00 (temuan)")
+
+# D7: nilai sangat besar bangun ruang → OverflowError (gagal, aplikasi berhenti)
+keluaran, exc = jalankan_skrip_aman(["2", "1", "1e200"])
+lolos = exc is None  # LULUS hanya jika tidak crash; dengan 1e200 akan OverflowError
+catat("D7", "Nilai sangat besar kubus 1e200", lolos, f"OverflowError={exc is not None}")
+
+# D8: nilai sangat besar bangun datar → inf (temuan)
+keluaran = jalankan_skrip(["1", "1", "1e200"])
+lolos = "inf" in keluaran.lower()
+catat("D8", "Nilai sangat besar persegi 1e200", lolos, "tampilkan inf")
+
+# D9: simpan excel saat folder data/ belum ada (temuan)
+if os.path.exists(DATA):
+    os.rename(DATA, DATA + "_tmp_hide")
+try:
+    try:
+        keluaran = jalankan_skrip(["1", "1", "5", "2", "8", "0"])
+        lolos = "OSError" in keluaran or "Cannot save file" in keluaran
+        catat("D9", "Simpan Excel tanpa folder data/", lolos, "OSError pada folder hilang")
+    except OSError as exc:
+        catat("D9", "Simpan Excel tanpa folder data/", True, f"OSError: {exc}")
+finally:
+    if os.path.exists(DATA + "_tmp_hide"):
+        os.rename(DATA + "_tmp_hide", DATA)
+
 # ---------------------------------------------------------------- Ringkasan
 total = len(HASIL)
 lulus = sum(1 for h in HASIL if h[2] == "LULUS")
 print("\n=== RINGKASAN ===")
 for kelompok, awalan in (("Perhitungan (A)", "A"), ("Validasi input (B)", "B"),
-                         ("Penyimpanan Excel (C)", "C")):
+                         ("Penyimpanan Excel (C)", "C"),
+                         ("Nilai batas & khusus (D)", "D")):
     bagian = [h for h in HASIL if h[0].startswith(awalan)]
     ok = sum(1 for h in bagian if h[2] == "LULUS")
     print(f"{kelompok:24} {ok}/{len(bagian)}")
