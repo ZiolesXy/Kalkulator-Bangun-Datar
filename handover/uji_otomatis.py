@@ -255,10 +255,10 @@ keluaran, exc = jalankan_skrip_aman(["2", "1", "1e200"])
 lolos = exc is None  # LULUS hanya jika tidak crash; dengan 1e200 akan OverflowError
 catat("D7", "Nilai sangat besar kubus 1e200", lolos, f"OverflowError={exc is not None}")
 
-# D8: nilai sangat besar bangun datar → inf (temuan)
+# D8: nilai sangat besar bangun datar → ditangkap cek_hasil (tidak lagi menampilkan inf)
 keluaran = jalankan_skrip(["1", "1", "1e200"])
-lolos = "inf" in keluaran.lower()
-catat("D8", "Nilai sangat besar persegi 1e200", lolos, "tampilkan inf")
+lolos = "terlalu besar" in keluaran.lower()
+catat("D8", "Nilai sangat besar persegi 1e200", lolos, "pesan cek_hasil muncul")
 
 # D9: simpan excel saat folder data/ belum ada (temuan)
 if os.path.exists(DATA):

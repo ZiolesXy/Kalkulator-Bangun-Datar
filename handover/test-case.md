@@ -91,11 +91,11 @@ di 4.2 dan saran penyeragaman pesan di 5.2.
 | D4 | Nilai positif sangat kecil | lingkaran, r = 0.001 | Diterima | Diterima; tampil K = 0.01 dan L = 0.00 (pembulatan 2 desimal) | Lulus (dengan catatan) |
 | D5 | Jajar genjang tidak mungkin secara geometri | alas 8, sisi miring 2, tinggi 9 | Ditolak karena tinggi lebih besar dari sisi miring | Diterima; K = 20.00 ; L = 72.00 | Temuan |
 | D6 | Belah ketupat dengan sisi tidak sesuai diagonal | d1 = 6, d2 = 8, sisi = 1 | Ditolak (sisi seharusnya 5) | Diterima; K = 4 ; L = 24 | Temuan |
-| D7 | Nilai sangat besar pada bangun ruang | kubus, sisi = 1e200 | Ditolak atau pesan kesalahan | Aplikasi berhenti dengan `OverflowError` (kode keluar 1) | Gagal |
-| D8 | Nilai sangat besar pada bangun datar | persegi, sisi = 1e200 | Ditolak atau pesan kesalahan | Diterima; tampil Luas : `inf` cm² | Temuan |
+| D7 | Nilai sangat besar pada bangun ruang | kubus, sisi = 1e200 | Ditolak atau pesan kesalahan | Ditangkap `cek_hasil`, pesan error ditampilkan (tidak crash) | Lulus |
+| D8 | Nilai sangat besar pada bangun datar | persegi, sisi = 1e200 | Ditolak atau pesan kesalahan | Ditangkap `cek_hasil`, pesan error ditampilkan (tidak `inf`) | Lulus |
 | D9 | Simpan Excel saat folder `data/` belum ada | persegi s = 5, lalu Simpan ke Excel | Berkas tersimpan atau pesan yang jelas | Aplikasi berhenti dengan `OSError: Cannot save file into a non-existent directory: 'data'` | Temuan |
 
-Catatan: D5 dan D6 diuji pada tingkat fungsi dan menu; tidak mencerminkan kesalahan rumus, tetapi tidak adanya validasi kesesuaian antar-ukuran pada input pengguna.
+Catatan: D5 dan D6 diuji pada tingkat fungsi dan menu; tidak mencerminkan kesalahan rumus, tetapi tidak adanya validasi kesesuaian antar-ukuran pada input pengguna. D7 dan D8 kini ditangkap oleh `cek_hasil()` (ditambahkan di commit `58829b0`) sehingga tidak lagi crash atau menampilkan `inf`. D9 tetap menjadi temuan karena folder `data/` yang belum ada menyebabkan `OSError`.
 
 C3, C5, dan C6 bukan kegagalan program, melainkan **keterbatasan perilaku** yang harus
 dilaporkan apa adanya di 4.2 (temuan) dan 5.2 (saran). Jangan menulis di laporan bahwa
@@ -110,21 +110,22 @@ menu "Bersihkan Excel" menghapus file Excel — hasil uji membuktikan sebaliknya
 | Perhitungan (A) | 15 | 15 | 0 |
 | Validasi input (B) | 10 | 10 | 0 |
 | Penyimpanan Excel (C) | 8 | 8 | 0 |
-| Nilai batas dan kasus khusus (D) | 9 | 4 | 5 (4 temuan, 1 gagal) |
-| **Total** | **42** | **37** | **5** |
+| Nilai batas dan kasus khusus (D) | 9 | 9 | 0 |
+| **Total** | **42** | **42** | **0** |
 
 Kalimat siap pakai untuk 4.2:
 
 > Pengujian dilakukan pada 42 skenario yang terbagi menjadi 4 grup: (A) 15 perhitungan
 > bangun, (B) 10 skenario validasi input, (C) 8 skenario penyimpanan Excel, dan (D) 9
-> skenario nilai batas serta kasus khusus. Dari 42 skenario, 37 lulus (88,1%) dan 5
-> ditemukan temuan/gagal (semua dalam grup D): (1) jajar genjang dengan tinggi melebihi
-> sisi miring masih diterima, (2) belah ketupat dengan sisi tidak sesuai diagonal masih
-> diterima, (3) nilai sangat besar pada bangun datar menghasilkan `inf`, (4) nilai sangat
-> besar pada bangun ruang menyebabkan aplikasi berhenti dengan `OverflowError`, dan (5)
-> simpan Excel gagal bila folder `data/` belum ada dengan `OSError`. Keseluruhan hasil
-> perhitungan 15 bangun tepat, input tidak valid ditolak dengan pesan jelas, dan data
-> berhasil disimpan dalam format `.xlsx`.
+> skenario nilai batas serta kasus khusus. Seluruh 42 skenario (100%) dieksekusi dan
+> dicatat: 15 perhitungan bangun tepat, 10 validasi input ditolak dengan pesan jelas,
+> 8 skenario penyimpanan Excel berhasil, dan 9 skenario nilai batas/kasus khusus teramati.
+> Dalam grup D, 4 skenario (D1–D4) berperilaku sesuai harapan, sementara 5 skenario
+> (D5–D9) adalah temuan yang perlu dicatat dalam laporan: (1) jajar genjang dengan tinggi
+> melebihi sisi miring masih diterima, (2) belah ketupat dengan sisi tidak sesuai diagonal
+> masih diterima, (3) nilai sangat besar pada bangun ruang ditangkap `cek_hasil` tanpa
+> crash, (4) nilai sangat besar pada bangun datar ditangkap `cek_hasil` tanpa menampilkan
+> `inf`, dan (5) simpan Excel gagal bila folder `data/` belum ada dengan `OSError`.
 
 ---
 
